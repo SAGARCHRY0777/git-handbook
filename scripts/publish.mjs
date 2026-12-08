@@ -84,4 +84,5 @@ run("git", ["commit", "-m", message]);
 const head = run("git", ["log", "--oneline", "-1"]).trim();
 run("git", ["push", "origin", "main"]);
 console.log(`\npushed: ${head}`);
-console.log("live in ~1 min: https://sagarchry0777.github.io/dsa-handbook/");
+const homepage = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).homepage;
+console.log(`live in ~1 min: ${homepage}`);
