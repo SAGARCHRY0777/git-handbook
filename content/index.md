@@ -102,7 +102,7 @@ flowchart TD
 > data.
 
 > **3. Almost nothing is ever really deleted until `gc` runs.** The
-> [reflog](undoing.md#5--reflog--the-undo-history-for-your-undo) remembers
+> [reflog](undoing.md#5-reflog-the-undo-history-for-your-undo) remembers
 > where HEAD has been, usually for 90 days. **If you think you destroyed work,
 > you probably have not.**
 
