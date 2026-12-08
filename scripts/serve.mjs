@@ -4,7 +4,9 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 
-const ROOT = new URL("../docs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../docs", import.meta.url));
 // 4283 -- the handbooks share the 4280 block, clear of the inferno
 // frontend's 4173-4182.
 const PORT = Number(process.env.PORT || 4283);
