@@ -40,6 +40,11 @@ if (!message) {
 console.log("building…");
 console.log(run(process.execPath, [join(ROOT, "scripts", "build.mjs")]).trim());
 
+// 1b. content gate: duplicate slugs, unknown modules, dead page links. run()
+//    exits with check.mjs's own message if it fails, so nothing is committed.
+run(process.execPath, [join(ROOT, "scripts", "check.mjs")]);
+console.log("content check: ok");
+
 // 2. every internal link must resolve. A vacuous pass (no pages found) is
 //    treated as failure -- an empty glob silently "passing" has bitten before.
 const pages = readdirSync(DOCS).filter((f) => f.endsWith(".html"));
