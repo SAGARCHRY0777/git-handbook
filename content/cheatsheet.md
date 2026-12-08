@@ -18,7 +18,7 @@ summary: One page — the transitions, the commands you actually use, the panic 
   working directory  --add-->  staging  --commit-->  local repo  --push-->  remote
          ^                        |                      |                     |
          |<--restore <file>-------|                      |                     |
-         |<--restore --staged-----|                      |                     |
+         |                        |<--restore --staged---|                     |
          |<---------------- reset --hard ----------------|                     |
                                                          |<------ fetch -------|
 ```
@@ -103,7 +103,7 @@ git cherry-pick <sha>
 | Last resort | `git fsck --lost-found` |
 
 > **`git reflog` first, panic second.** Anything committed is recoverable for
-> ~90 days. The only unrecoverable loss is work that was never committed.
+> at least 30 days. The only unrecoverable loss is work that was never committed.
 
 ---
 

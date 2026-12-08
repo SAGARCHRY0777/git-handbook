@@ -37,7 +37,7 @@ summary: reset, revert, restore and checkout distinguished by which of the four 
 
 > ⚠️ **The only genuinely destructive things** are `reset --hard` and `clean -fd`
 > **on work that was never committed**. Everything committed is recoverable from
-> the reflog for ~90 days.
+> the reflog for at least 30 days.
 
 ---
 
@@ -61,8 +61,8 @@ flowchart LR
     L -.->|"reset --soft"| L
     L -.->|"reset --mixed"| S
     L -.->|"reset --hard"| W
-    S -->|"restore --staged"| W
-    L -->|"restore &lt;file&gt;"| W
+    L -->|"restore --staged"| S
+    S -->|"restore &lt;file&gt;"| W
 
     classDef a fill:#e4edf6,stroke:#1f4e79,stroke-width:2px
     class W,S,L a
@@ -160,9 +160,6 @@ drop   j0k1l2  debug logging     <- remove entirely
 > **Interactive rebase is for tidying your own unpushed work**, turning "wip",
 > "wip 2", "fix" into one reviewable commit. **Never on shared history.**
 
-**This environment note matters:** interactive rebase opens an editor, so it
-cannot run in a non-interactive shell. Run it in a real terminal.
-
 ---
 
 ## 5 · Reflog — the undo history for your undo
@@ -178,7 +175,9 @@ f55234f HEAD@{2}: commit: third
 ```
 
 **The reflog records every position HEAD has held** — every commit, checkout,
-reset, merge and rebase — with a default expiry of about 90 days.
+reset, merge and rebase — with a default expiry of 90 days, or 30 days once
+the commit is no longer reachable from any branch, which is the case when you
+are recovering lost commits.
 
 ```bash
 git reflog                        # find the sha you want back
@@ -267,7 +266,7 @@ git push --force                  # ⚠️ never
 |---|---|
 | ⭐ "reset vs revert?" | Reset moves the branch pointer, rewriting history — fine locally, dangerous once pushed. Revert adds a new commit that undoes an old one, so history is append-only and safe to share. Pushed means revert. |
 | ⭐ "What do the three reset modes do?" | All three move the branch. `--soft` stops there, leaving your work staged. `--mixed` also resets the index, leaving work unstaged. `--hard` also overwrites the working directory — the only one that can lose uncommitted work. |
-| ⭐ "You reset --hard and lost three commits." | They are not lost. `git reflog` lists every position HEAD held, so find the sha and either reset back to it or, more safely, create a branch at it. Objects survive until gc, roughly 90 days. |
+| ⭐ "You reset --hard and lost three commits." | They are not lost. `git reflog` lists every position HEAD held, so find the sha and either reset back to it or, more safely, create a branch at it. Unreachable commits survive until gc, roughly 30 days. |
 | "What can you actually lose?" | Only work that was never committed. The reflog tracks commits, so uncommitted edits destroyed by `reset --hard` or `clean -fd` are unrecoverable. That is the argument for committing early and often. |
 | ⭐ "Why `--force-with-lease`?" | It fails if the remote moved since your last fetch, so you cannot silently overwrite someone's push. Plain `--force` will happily destroy a commit that exists nowhere else. |
 | "What does `--amend` do?" | Creates a new commit replacing the current one and moves the branch. The original is orphaned but reflog-recoverable. Safe before pushing; a force-push afterwards. |

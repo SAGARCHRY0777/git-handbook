@@ -255,7 +255,7 @@
           "and reachable by hash.", "reflog")
       ],
       "<b>All four are undoable from the reflog</b>, which records every position your branches " +
-      "have held, typically for 90 days. <code>git reflog</code> then <code>git reset --hard " +
+      "have held, for at least 30 days. <code>git reflog</code> then <code>git reset --hard " +
       "HEAD@{n}</code> puts you back. Anything already committed is very hard to truly lose.", "warn");
   }
 

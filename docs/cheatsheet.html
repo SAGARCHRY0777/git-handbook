@@ -58,7 +58,7 @@
 <h2 id="1-the-four-areas"><a class="anchor" href="#1-the-four-areas">#</a>1 · The four areas</h2><pre class="code"><code>  working directory  --add--&gt;  staging  --commit--&gt;  local repo  --push--&gt;  remote
          ^                        |                      |                     |
          |&lt;--restore &lt;file&gt;-------|                      |                     |
-         |&lt;--restore --staged-----|                      |                     |
+         |                        |&lt;--restore --staged---|                     |
          |&lt;---------------- reset --hard ----------------|                     |
                                                          |&lt;------ fetch -------|</code></pre><p><strong>Every command is a move between two of these. When confused, ask which two.</strong></p>
 <hr>
@@ -101,7 +101,7 @@ should use <code>switch</code> for branches and <code>restore</code> for files.<
 <hr>
 <h2 id="4-the-panic-table"><a class="anchor" href="#4-the-panic-table">#</a>4 · The panic table</h2><div class="table-scroll"><table><thead><tr><th>Situation</th><th>Command</th></tr></thead><tbody><tr><td>Discard edits to a file</td><td><code>git restore &lt;file&gt;</code></td></tr><tr><td>Unstage, keep edits</td><td><code>git restore --staged &lt;file&gt;</code></td></tr><tr><td>Undo last commit, keep changes staged</td><td><code>git reset --soft HEAD~1</code></td></tr><tr><td>Undo last commit, keep changes unstaged</td><td><code>git reset HEAD~1</code></td></tr><tr><td>Undo last commit, <strong>discard changes</strong></td><td><code>git reset --hard HEAD~1</code> ⚠️</td></tr><tr><td><strong>Undo a pushed commit</strong></td><td><code>git revert &lt;sha&gt;</code></td></tr><tr><td>Fix the last commit message</td><td><code>git commit --amend</code></td></tr><tr><td>Park work for a moment</td><td><code>git stash</code> → <code>git stash pop</code></td></tr><tr><td>Stash including untracked</td><td><code>git stash -u</code></td></tr><tr><td>Abort a merge</td><td><code>git merge --abort</code></td></tr><tr><td>Abort a rebase</td><td><code>git rebase --abort</code></td></tr><tr><td><strong>Find anything you &quot;lost&quot;</strong></td><td><code>git reflog</code></td></tr><tr><td>Restore a deleted branch</td><td><code>git reflog</code> → <code>git branch &lt;name&gt; &lt;sha&gt;</code></td></tr><tr><td>Who changed this line</td><td><code>git blame &lt;file&gt;</code></td></tr><tr><td>Which commit broke it</td><td><code>git bisect start</code> / <code>good</code> / <code>bad</code></td></tr><tr><td>Last resort</td><td><code>git fsck --lost-found</code></td></tr></tbody></table></div><blockquote>
 <p><strong><code>git reflog</code> first, panic second.</strong> Anything committed is recoverable for
-~90 days. The only unrecoverable loss is work that was never committed.</p>
+at least 30 days. The only unrecoverable loss is work that was never committed.</p>
 </blockquote>
 <hr>
 <h2 id="5-remotes"><a class="anchor" href="#5-remotes">#</a>5 · Remotes</h2><pre class="code"><code class="language-bash">git remote -v

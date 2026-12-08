@@ -28,7 +28,7 @@ flowchart LR
     L -->|"git push"| R["Remote<br/>repository"]
     R -->|"git fetch"| L
     L -->|"git checkout / restore"| W
-    S -->|"git restore --staged"| W
+    L -->|"git restore --staged"| S
     L -->|"git reset"| S
 
     classDef local fill:#e4edf6,stroke:#1f4e79,stroke-width:2px
@@ -103,7 +103,7 @@ flowchart TD
 
 > **3. Almost nothing is ever really deleted until `gc` runs.** The
 > [reflog](undoing.md#5-reflog-the-undo-history-for-your-undo) remembers
-> where HEAD has been, usually for 90 days. **If you think you destroyed work,
+> where HEAD has been, for at least 30 days. **If you think you destroyed work,
 > you probably have not.**
 
 ---

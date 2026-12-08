@@ -68,7 +68,7 @@ stop being magic incantations — they become moves between four places.</p>
     L --&gt;|&quot;git push&quot;| R[&quot;Remote&lt;br/&gt;repository&quot;]
     R --&gt;|&quot;git fetch&quot;| L
     L --&gt;|&quot;git checkout / restore&quot;| W
-    S --&gt;|&quot;git restore --staged&quot;| W
+    L --&gt;|&quot;git restore --staged&quot;| S
     L --&gt;|&quot;git reset&quot;| S
 
     classDef local fill:#e4edf6,stroke:#1f4e79,stroke-width:2px
@@ -108,7 +108,7 @@ data.</p>
 <blockquote>
 <p><strong>3. Almost nothing is ever really deleted until <code>gc</code> runs.</strong> The
 <a href="undoing.html#5-reflog-the-undo-history-for-your-undo">reflog</a> remembers
-where HEAD has been, usually for 90 days. <strong>If you think you destroyed work,
+where HEAD has been, for at least 30 days. <strong>If you think you destroyed work,
 you probably have not.</strong></p>
 </blockquote>
 <hr>

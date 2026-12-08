@@ -62,7 +62,7 @@ rest afterwards.</p>
 <h2 id="1-i-did-x-how-do-i-undo-it"><a class="anchor" href="#1-i-did-x-how-do-i-undo-it">#</a>1 · &quot;I did X, how do I undo it?&quot;</h2><div class="table-scroll"><table><thead><tr><th>What happened</th><th>Do this</th></tr></thead><tbody><tr><td>Edited a file, want the last committed version</td><td><code>git restore &lt;file&gt;</code></td></tr><tr><td>Staged a file, want it unstaged (keep edits)</td><td><code>git restore --staged &lt;file&gt;</code></td></tr><tr><td>Committed, want to change the message</td><td><code>git commit --amend</code></td></tr><tr><td>Committed, forgot a file</td><td>stage it, then <code>git commit --amend --no-edit</code></td></tr><tr><td>Committed, want the commit gone but keep changes</td><td><code>git reset --soft HEAD~1</code></td></tr><tr><td>Committed, want the commit and changes gone</td><td><code>git reset --hard HEAD~1</code> ⚠️</td></tr><tr><td><strong>Pushed</strong>, and need to undo it</td><td><code>git revert &lt;sha&gt;</code> — <strong>not</strong> reset</td></tr><tr><td>Deleted a branch by mistake</td><td><code>git reflog</code>, then <code>git branch &lt;name&gt; &lt;sha&gt;</code></td></tr><tr><td>Reset --hard and lost commits</td><td><code>git reflog</code>, then <code>git reset --hard &lt;sha&gt;</code></td></tr><tr><td>Wrong branch — committed to <code>main</code> instead of a feature</td><td>see §6</td></tr><tr><td>Merge went wrong, not committed yet</td><td><code>git merge --abort</code></td></tr><tr><td>Rebase went wrong, mid-rebase</td><td><code>git rebase --abort</code></td></tr><tr><td>Want a colleague&#39;s single commit</td><td><code>git cherry-pick &lt;sha&gt;</code></td></tr><tr><td>Need to park work briefly</td><td><code>git stash</code> / <code>git stash pop</code></td></tr><tr><td>Truly lost, nothing else worked</td><td><code>git fsck --lost-found</code></td></tr></tbody></table></div><blockquote>
 <p>⚠️ <strong>The only genuinely destructive things</strong> are <code>reset --hard</code> and <code>clean -fd</code>
 <strong>on work that was never committed</strong>. Everything committed is recoverable from
-the reflog for ~90 days.</p>
+the reflog for at least 30 days.</p>
 </blockquote>
 <hr>
 <div class="sim" data-sim="gitundoing"><p class="sim__fallback">Interactive simulation — needs JavaScript.</p></div><hr>
@@ -76,8 +76,8 @@ touch.</strong> That is the only question that matters.</p>
     L -.-&gt;|&quot;reset --soft&quot;| L
     L -.-&gt;|&quot;reset --mixed&quot;| S
     L -.-&gt;|&quot;reset --hard&quot;| W
-    S --&gt;|&quot;restore --staged&quot;| W
-    L --&gt;|&quot;restore &amp;lt;file&amp;gt;&quot;| W
+    L --&gt;|&quot;restore --staged&quot;| S
+    S --&gt;|&quot;restore &amp;lt;file&amp;gt;&quot;| W
 
     classDef a fill:#e4edf6,stroke:#1f4e79,stroke-width:2px
     class W,S,L a</pre><div class="table-scroll"><table><thead><tr><th>Command</th><th>Moves branch?</th><th>Touches index?</th><th>Touches working dir?</th></tr></thead><tbody><tr><td><code>reset --soft</code></td><td><strong>yes</strong></td><td>no</td><td>no</td></tr><tr><td><code>reset --mixed</code> <em>(default)</em></td><td><strong>yes</strong></td><td><strong>yes</strong></td><td>no</td></tr><tr><td><code>reset --hard</code></td><td><strong>yes</strong></td><td><strong>yes</strong></td><td><strong>yes</strong> ⚠️</td></tr><tr><td><code>restore &lt;file&gt;</code></td><td>no</td><td>no</td><td><strong>yes</strong></td></tr><tr><td><code>restore --staged &lt;file&gt;</code></td><td>no</td><td><strong>yes</strong></td><td>no</td></tr><tr><td><code>revert &lt;sha&gt;</code></td><td><strong>adds a commit</strong></td><td>—</td><td>—</td></tr></tbody></table></div><p><strong>Verified — the same starting point, the three reset modes:</strong></p>
@@ -121,8 +121,6 @@ drop   j0k1l2  debug logging     &lt;- remove entirely</code></pre><div class="t
 <p><strong>Interactive rebase is for tidying your own unpushed work</strong>, turning &quot;wip&quot;,
 &quot;wip 2&quot;, &quot;fix&quot; into one reviewable commit. <strong>Never on shared history.</strong></p>
 </blockquote>
-<p><strong>This environment note matters:</strong> interactive rebase opens an editor, so it
-cannot run in a non-interactive shell. Run it in a real terminal.</p>
 <hr>
 <h2 id="5-reflog-the-undo-history-for-your-undo"><a class="anchor" href="#5-reflog-the-undo-history-for-your-undo">#</a>5 · Reflog — the undo history for your undo</h2><p><strong>The single most valuable command in git, and the one most people never learn.</strong></p>
 <pre class="code"><code>$ git reflog
@@ -130,7 +128,9 @@ f55234f HEAD@{0}: reset: moving to f55234f
 e93a576 HEAD@{1}: reset: moving to HEAD~1
 f55234f HEAD@{2}: commit: third
 ...</code></pre><p><strong>The reflog records every position HEAD has held</strong> — every commit, checkout,
-reset, merge and rebase — with a default expiry of about 90 days.</p>
+reset, merge and rebase — with a default expiry of 90 days, or 30 days once
+the commit is no longer reachable from any branch, which is the case when you
+are recovering lost commits.</p>
 <pre class="code"><code class="language-bash">git reflog                        # find the sha you want back
 git reset --hard &lt;sha&gt;            # go back to it
 git branch rescue &lt;sha&gt;           # or park it on a new branch, safer</code></pre><blockquote>
@@ -164,7 +164,7 @@ colleague pushed thirty seconds ago, which then exists nowhere.</p>
 <p><strong>Make it the default:</strong> <code>git config --global alias.pushf &quot;push --force-with-lease&quot;</code></p>
 </blockquote>
 <hr>
-<h2 id="8-interview-questions"><a class="anchor" href="#8-interview-questions">#</a>8 · Interview questions</h2><div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>⭐ &quot;reset vs revert?&quot;</td><td>Reset moves the branch pointer, rewriting history — fine locally, dangerous once pushed. Revert adds a new commit that undoes an old one, so history is append-only and safe to share. Pushed means revert.</td></tr><tr><td>⭐ &quot;What do the three reset modes do?&quot;</td><td>All three move the branch. <code>--soft</code> stops there, leaving your work staged. <code>--mixed</code> also resets the index, leaving work unstaged. <code>--hard</code> also overwrites the working directory — the only one that can lose uncommitted work.</td></tr><tr><td>⭐ &quot;You reset --hard and lost three commits.&quot;</td><td>They are not lost. <code>git reflog</code> lists every position HEAD held, so find the sha and either reset back to it or, more safely, create a branch at it. Objects survive until gc, roughly 90 days.</td></tr><tr><td>&quot;What can you actually lose?&quot;</td><td>Only work that was never committed. The reflog tracks commits, so uncommitted edits destroyed by <code>reset --hard</code> or <code>clean -fd</code> are unrecoverable. That is the argument for committing early and often.</td></tr><tr><td>⭐ &quot;Why <code>--force-with-lease</code>?&quot;</td><td>It fails if the remote moved since your last fetch, so you cannot silently overwrite someone&#39;s push. Plain <code>--force</code> will happily destroy a commit that exists nowhere else.</td></tr><tr><td>&quot;What does <code>--amend</code> do?&quot;</td><td>Creates a new commit replacing the current one and moves the branch. The original is orphaned but reflog-recoverable. Safe before pushing; a force-push afterwards.</td></tr></tbody></table></div><hr>
+<h2 id="8-interview-questions"><a class="anchor" href="#8-interview-questions">#</a>8 · Interview questions</h2><div class="table-scroll"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>⭐ &quot;reset vs revert?&quot;</td><td>Reset moves the branch pointer, rewriting history — fine locally, dangerous once pushed. Revert adds a new commit that undoes an old one, so history is append-only and safe to share. Pushed means revert.</td></tr><tr><td>⭐ &quot;What do the three reset modes do?&quot;</td><td>All three move the branch. <code>--soft</code> stops there, leaving your work staged. <code>--mixed</code> also resets the index, leaving work unstaged. <code>--hard</code> also overwrites the working directory — the only one that can lose uncommitted work.</td></tr><tr><td>⭐ &quot;You reset --hard and lost three commits.&quot;</td><td>They are not lost. <code>git reflog</code> lists every position HEAD held, so find the sha and either reset back to it or, more safely, create a branch at it. Unreachable commits survive until gc, roughly 30 days.</td></tr><tr><td>&quot;What can you actually lose?&quot;</td><td>Only work that was never committed. The reflog tracks commits, so uncommitted edits destroyed by <code>reset --hard</code> or <code>clean -fd</code> are unrecoverable. That is the argument for committing early and often.</td></tr><tr><td>⭐ &quot;Why <code>--force-with-lease</code>?&quot;</td><td>It fails if the remote moved since your last fetch, so you cannot silently overwrite someone&#39;s push. Plain <code>--force</code> will happily destroy a commit that exists nowhere else.</td></tr><tr><td>&quot;What does <code>--amend</code> do?&quot;</td><td>Creates a new commit replacing the current one and moves the branch. The original is orphaned but reflog-recoverable. Safe before pushing; a force-push afterwards.</td></tr></tbody></table></div><hr>
 <h2 id="stop-condition"><a class="anchor" href="#stop-condition">#</a>Stop condition</h2><p>You can handle trouble when you can:</p>
 <ol>
 <li>say which of the four areas each of reset/restore/revert touches,</li>
