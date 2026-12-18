@@ -10,7 +10,8 @@
     "note": "node scripts/new-note.mjs",
     "publish": "node scripts/publish.mjs",
     "check:sims": "node scripts/simcheck.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "check:diagrams": "node scripts/diagramcheck.mjs"
   },
   "devDependencies": {
     "marked": "^18.0.14",

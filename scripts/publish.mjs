@@ -74,13 +74,13 @@ if (!status) {
   process.exit(0);
 }
 
-// 4. warn about drafts, but do not block: a draft still renders, it is just
-//    badged, and half-finished notes are often worth pushing anyway.
+// 4. name the drafts, but do not block: the build leaves them out of docs/, so
+//    a half-finished note can be pushed without reaching the site.
 const drafts = readdirSync(join(ROOT, "content"))
   .filter((f) => f.endsWith(".md"))
   .filter((f) => /^status:\s*draft/m.test(readFileSync(join(ROOT, "content", f), "utf8")));
 if (drafts.length) {
-  console.log(`note: ${drafts.length} page(s) still marked draft: ${drafts.join(", ")}`);
+  console.log(`note: ${drafts.length} draft page(s) left off the site: ${drafts.join(", ")}`);
 }
 
 // 5. commit and push
@@ -90,4 +90,4 @@ const head = run("git", ["log", "--oneline", "-1"]).trim();
 run("git", ["push", "origin", "main"]);
 console.log(`\npushed: ${head}`);
 const homepage = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).homepage;
-console.log(`live in ~1 min: ${homepage}`);
+console.log(`live once the Build workflow passes: ${homepage}`);

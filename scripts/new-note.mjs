@@ -101,6 +101,6 @@ summary: One line describing what this page covers.
 console.log(`created content/${slug}.md`);
 console.log(`  module: ${rawModule}   order: ${order}`);
 console.log("");
-console.log("  1. write it");
+console.log("  1. write it  (preview: npm run build -- --drafts, then npm run serve)");
 console.log("  2. flip  status: draft  ->  status: live");
 console.log(`  3. npm run publish -- "notes: ${rawTitle}"`);

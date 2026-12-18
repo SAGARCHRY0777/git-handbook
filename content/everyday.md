@@ -4,13 +4,13 @@ slug: everyday
 module: daily
 order: 20
 status: live
-level: the twelve commands that are 95% of usage
+level: the twelve commands behind most day-to-day use
 summary: The commands you actually run daily, what each does to the four areas, and the three habits that prevent most problems.
 ---
 
 # Everyday git
 
-> **Twelve commands cover about 95% of real usage.** The rest of git exists for
+> **Twelve commands cover most day-to-day use.** The rest of git exists for
 > the times something has gone wrong — that is [undoing & recovery](undoing.md).
 
 ---
